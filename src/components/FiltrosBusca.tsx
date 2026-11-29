@@ -48,9 +48,9 @@ export default function FiltrosBusca({ inicial = {}, onBuscar }: Props) {
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-brand-muted">Você revisa os dados antes de confirmar.</p>
-        <div className="flex gap-2">
-          <button type="button" className="btn-outline" onClick={() => { setF({ tipo: 'Presencial' }); onBuscar({ tipo: 'Presencial' }); }}>Limpar filtros</button>
-          <button type="submit" className="btn-primary">Buscar horários</button>
+        <div className="flex w-full gap-2 sm:w-auto">
+          <button type="button" className="btn-outline flex-1 sm:flex-none" onClick={() => { setF({ tipo: 'Presencial' }); onBuscar({ tipo: 'Presencial' }); }}>Limpar filtros</button>
+          <button type="submit" className="btn-primary flex-1 sm:flex-none">Buscar horários</button>
         </div>
       </div>
     </form>

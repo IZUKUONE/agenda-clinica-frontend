@@ -19,7 +19,7 @@ export default function Ajuda() {
   return (
     <div className="container-x py-8">
       <Link href="/" className="btn-outline">← Início</Link>
-      <h1 className="mt-4 text-center text-3xl font-bold">Central de ajuda</h1>
+      <h1 className="mt-4 text-center text-2xl font-bold sm:text-3xl">Central de ajuda</h1>
       <p className="mt-2 text-center text-brand-muted">Tire dúvidas simples sobre como buscar horários, agendar, remarcar ou cancelar consultas.</p>
 
       <div className="mx-auto mt-6 max-w-2xl">
@@ -33,7 +33,7 @@ export default function Ajuda() {
       <section className="mt-10">
         <h2 className="text-center text-2xl font-bold">Como funciona o agendamento</h2>
         <p className="mb-5 mt-1 text-center text-brand-muted">Quatro passos para cuidar do seu próximo compromisso.</p>
-        <ol className="grid gap-4 md:grid-cols-4">
+        <ol className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
           {passos.map(([t, d], i) => (
             <li key={t} className="card p-4">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-light font-bold text-brand">{i + 1}</span>
@@ -52,7 +52,7 @@ export default function Ajuda() {
             const on = aberta === f.i;
             return (
               <div key={f.i} className="card">
-                <button aria-expanded={on} onClick={() => setAberta(on ? null : f.i)} className="flex w-full items-center justify-between gap-4 p-4 text-left font-bold">
+                <button aria-expanded={on} onClick={() => setAberta(on ? null : f.i)} className="flex w-full flex-col items-start gap-1 p-4 text-left font-bold sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   {f.p}<span className="shrink-0 text-sm font-medium text-brand">{on ? 'Ocultar resposta −' : 'Ver resposta +'}</span>
                 </button>
                 {on && <div className="px-4 pb-4 text-sm text-brand-muted"><p>{f.r}</p>

@@ -17,7 +17,7 @@ export default function ProfissionalCard({ p, tipo, convenio }: { p: Profissiona
         <div aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand-light text-lg font-bold text-brand">
           {p.nome.replace(/^(Dra?\.) /, '').split(' ').slice(0, 2).map((n) => n[0]).join('')}
         </div>
-        <div>
+        <div className="min-w-0">
           <h3 className="text-xl font-bold">{p.nome}</h3>
           <p className="text-sm text-brand-muted">{p.especialidade} • {p.crm}</p>
           <p className="mt-4 text-xs text-brand-muted">Convênios aceitos</p>

@@ -20,7 +20,7 @@ export default function Home() {
     <>
       <section className="container-x grid items-center gap-10 py-12 md:grid-cols-2">
         <div>
-          <h1 className="text-4xl font-bold leading-tight">Agende sua consulta<br />em poucos passos</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl leading-tight sm:text-4xl">Agende sua consulta<br />em poucos passos</h1>
           <p className="mt-4 max-w-md text-brand-muted">Escolha o tipo de atendimento e filtre por localização, convênio e especialidade.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/ajuda" className="btn-outline">Como funciona</Link>
@@ -41,7 +41,7 @@ export default function Home() {
 
       <section id="busca" className="bg-white/60 py-12">
         <div className="container-x">
-          <h2 className="text-center text-3xl font-bold">Localização, convênio e especialidade</h2>
+          <h2 className="text-center text-2xl font-bold sm:text-3xl">Localização, convênio e especialidade</h2>
           <p className="mb-6 mt-2 text-center text-brand-muted">Use os filtros para encontrar horários disponíveis na sua região.</p>
           <FiltrosBusca onBuscar={(f) => router.push(`/buscar?${toQuery(f)}`)} />
         </div>
@@ -62,10 +62,10 @@ export default function Home() {
       </section>
 
       <section className="container-x py-8">
-        <h2 className="mb-6 text-center text-3xl font-bold">Convênios mais procurados</h2>
+        <h2 className="mb-6 text-center text-2xl font-bold sm:text-3xl">Convênios mais procurados</h2>
         <div className="grid gap-4 md:grid-cols-2">
           {CONVENIOS.map((c) => (
-            <Link key={c.nome} href={`/buscar?${toQuery({ tipo: 'Presencial', convenio: c.nome })}`} className="card flex items-center gap-4 p-5 hover:bg-brand-soft">
+            <Link key={c.nome} href={`/buscar?${toQuery({ tipo: 'Presencial', convenio: c.nome })}`} className="card flex flex-col items-start gap-3 p-4 hover:bg-brand-soft min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-4 sm:p-5">
               <span className="grid h-16 w-28 shrink-0 place-items-center rounded-lg border border-brand-line bg-white p-2">
                 <Image src={LOGOS_CONVENIO[c.nome]} alt={`Logo ${c.nome}`} className="h-auto max-h-full w-auto max-w-full object-contain" />
               </span>
@@ -84,13 +84,13 @@ export default function Home() {
 
       <section id="especialidades" className="bg-white/60 py-12">
         <div className="container-x">
-          <h2 className="text-center text-3xl font-bold">Especialidades médicas</h2>
+          <h2 className="text-center text-2xl font-bold sm:text-3xl">Especialidades médicas</h2>
           <p className="mb-6 mt-2 text-center text-brand-muted">Selecione uma especialidade para refinar a busca.</p>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {ESPECIALIDADES.map(([nome]) => (
-              <Link key={nome} href={`/buscar?${toQuery({ tipo: 'Presencial', especialidade: nome })}`} className="card flex flex-col items-center gap-3 px-4 py-6 text-center hover:bg-brand-soft">
+              <Link key={nome} href={`/buscar?${toQuery({ tipo: 'Presencial', especialidade: nome })}`} className="card flex flex-col items-center gap-3 px-2 py-5 text-center hover:bg-brand-soft sm:px-4 sm:py-6">
                 <IconeEspecialidade nome={nome} className="h-7 w-7 text-brand" />
-                <span className="font-medium">{nome}</span>
+                <span className="break-words text-sm font-medium sm:text-base">{nome}</span>
               </Link>
             ))}
           </div>
@@ -112,7 +112,7 @@ export default function Home() {
 
       <section className="container-x grid gap-6 pb-8 md:grid-cols-[1fr_2fr]">
         <div>
-          <h2 className="text-3xl font-bold">O que os pacientes dizem</h2>
+          <h2 className="text-2xl font-bold sm:text-3xl">O que os pacientes dizem</h2>
           <p className="mt-2 text-sm text-brand-muted">Avaliações reais sobre clareza para agendar e facilidade de uso.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">

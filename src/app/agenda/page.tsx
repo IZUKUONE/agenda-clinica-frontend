@@ -42,8 +42,8 @@ function Agenda() {
 
   const acoes = (c: Consulta) => (
     <div className="flex flex-wrap gap-2">
-      <button className="btn-primary" onClick={() => setRemarcando(c)}>Remarcar</button>
-      <button className="btn-outline" onClick={() => setCancelando(c)}>Cancelar consulta</button>
+      <button className="btn-primary flex-1 sm:flex-none" onClick={() => setRemarcando(c)}>Remarcar</button>
+      <button className="btn-outline flex-1 sm:flex-none" onClick={() => setCancelando(c)}>Cancelar consulta</button>
     </div>
   );
 
@@ -52,7 +52,7 @@ function Agenda() {
       <Link href="/" className="btn-outline">← Início</Link>
       <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Minha agenda</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">Minha agenda</h1>
           <p className="mt-2 text-brand-muted">
             {!prox ? 'Nenhuma consulta futura.' : `${futuras.length} ${futuras.length === 1 ? 'consulta futura' : 'consultas futuras'} • próxima: ${extenso(prox.data).split(', ')[1]}, às ${prox.hora}.`}
           </p>
@@ -104,9 +104,9 @@ function Agenda() {
                 <h3 className="pt-2 font-bold text-brand-muted">{titulo}</h3>
                 {itens.length === 0 && <p className="text-sm text-brand-muted">Nada por aqui ainda.</p>}
                 {itens.map((c) => (
-                  <article key={c.id} className="card flex flex-wrap items-center justify-between gap-4 p-5">
-                    <div className="flex gap-6">
-                      <div className="w-28">
+                  <article key={c.id} className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                    <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:gap-6">
+                      <div className="flex flex-wrap items-baseline gap-x-2 sm:block sm:w-28">
                         <p className="text-xs font-bold">{semana(c.data).slice(0, 3).toUpperCase()}</p>
                         <p className="font-bold">{String(parse(c.data).getDate()).padStart(2, '0')} {MESES[parse(c.data).getMonth()]} {parse(c.data).getFullYear()}</p>
                         <p className="text-xl font-bold text-brand">{c.hora}</p>
@@ -117,9 +117,9 @@ function Agenda() {
                         <div className="mt-2"><StatusBadge status={c.status} /></div>
                       </div>
                     </div>
-                    {ativa(c) ? <div className="flex gap-2">
-                      <button className="btn-outline" onClick={() => setRemarcando(c)}>Remarcar</button>
-                      <button className="btn-outline" onClick={() => setCancelando(c)}>Cancelar consulta</button></div>
+                    {ativa(c) ? <div className="flex w-full gap-2 sm:w-auto">
+                      <button className="btn-outline flex-1 sm:flex-none" onClick={() => setRemarcando(c)}>Remarcar</button>
+                      <button className="btn-outline flex-1 sm:flex-none" onClick={() => setCancelando(c)}>Cancelar consulta</button></div>
                       : <span className="text-sm text-brand-muted">{c.status === 'Concluída' ? 'Atendimento realizado' : 'Cancelada por você'}</span>}
                   </article>
                 ))}

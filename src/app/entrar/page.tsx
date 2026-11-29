@@ -23,7 +23,7 @@ function Entrar() {
 
   return (
     <div className="container-x max-w-md py-10">
-      <h1 className="text-center text-3xl font-bold">Entrar</h1>
+      <h1 className="text-center text-2xl font-bold sm:text-3xl">Entrar</h1>
       <p className="mb-6 mt-2 text-center text-brand-muted">Acesse sua conta para agendar e acompanhar suas consultas.</p>
       <form onSubmit={enviar} className="card space-y-4 p-6">
         <div>

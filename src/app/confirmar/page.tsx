@@ -44,7 +44,7 @@ function Confirmar() {
     <div className="container-x max-w-4xl py-8">
       <Link href="/buscar" className="btn-outline">← Voltar à busca</Link>
       <p className="mt-4 text-sm font-bold text-brand">1. Buscar consulta → 2. Revisar e confirmar</p>
-      <h1 className="mt-4 text-3xl font-bold">Revise sua consulta</h1>
+      <h1 className="mt-4 text-2xl font-bold sm:text-3xl">Revise sua consulta</h1>
       <p className="mb-6 mt-2 text-brand-muted">Confira o profissional, o local e o horário antes de confirmar.</p>
       <div className="card grid gap-6 p-6 md:grid-cols-[1.4fr_1fr]">
         <div>

@@ -27,7 +27,7 @@ function Busca() {
 
   return (
     <div className="container-x py-10">
-      <h1 className="text-center text-3xl font-bold">Buscar consultas e horários disponíveis</h1>
+      <h1 className="text-center text-2xl font-bold sm:text-3xl">Buscar consultas e horários disponíveis</h1>
       <p className="mb-6 mt-2 text-center text-brand-muted">Encontre o cuidado que você precisa, no melhor horário para você.</p>
       <FiltrosBusca inicial={f} onBuscar={ir} />
 

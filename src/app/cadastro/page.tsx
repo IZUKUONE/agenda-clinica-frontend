@@ -35,7 +35,7 @@ function Cadastro() {
 
   return (
     <div className="container-x max-w-xl py-10">
-      <h1 className="text-center text-3xl font-bold">Criar conta</h1>
+      <h1 className="text-center text-2xl font-bold sm:text-3xl">Criar conta</h1>
       <p className="mb-6 mt-2 text-center text-brand-muted">Informe seus dados uma vez e agende suas consultas com poucos cliques.</p>
       <form onSubmit={enviar} className="card grid gap-4 p-6 md:grid-cols-2">
         <div className="md:col-span-2">{campo('nome', 'Nome completo', { autoComplete: 'name', maxLength: 120 })}</div>
