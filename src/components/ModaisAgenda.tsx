@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import Modal from './Modal';
 import { Consulta } from '@/types';
 import { diasDisponiveis, horariosDoDia } from '@/services/api';
-import { abreviado, br, extenso, semana } from '@/lib/datas';
+import { abreviado, br, dataLonga, diaMes, semana } from '@/lib/datas';
+import { localCurto } from '@/lib/consulta';
 
 export function ModalCancelar({ c, onClose, onConfirm }: { c: Consulta; onClose: () => void; onConfirm: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
@@ -12,9 +13,9 @@ export function ModalCancelar({ c, onClose, onConfirm }: { c: Consulta; onClose:
     <Modal titulo="Cancelar esta consulta?" onClose={onClose}>
       <p className="mt-3 text-brand-muted">Seu horário só será liberado se você confirmar o cancelamento.</p>
       <div className="mt-4 rounded-lg border border-brand-line bg-brand-bg p-4">
-        <p className="font-bold">{c.especialidade} • {extenso(c.data).split(', ')[1]}</p>
+        <p className="font-bold">{c.especialidade} • {dataLonga(c.data)}</p>
         <p className="mt-2 font-bold">{c.hora} • {c.profissional}</p>
-        <p className="mt-2 text-brand-muted">{c.tipo} • {c.local}</p>
+        <p className="mt-2 text-brand-muted">{c.tipo === 'Presencial' ? `Presencial • ${localCurto(c)}` : 'Teleconsulta'}</p>
       </div>
       <p className="mt-4 text-brand-muted">Se você só precisa mudar o horário, prefira remarcar.</p>
       {erro && <p role="alert" className="mt-3 text-sm text-red-700">{erro}</p>}
@@ -47,7 +48,7 @@ export function ModalRemarcar({ c, onClose, onConfirm }: { c: Consulta; onClose:
     <Modal titulo="Escolha um novo horário" onClose={onClose}>
       <p className="mt-3 font-medium">{c.profissional} • {c.especialidade}</p>
       <div className="mt-3 rounded-lg border border-brand-line bg-brand-bg p-4">
-        <p className="font-bold">Horário atual: {br(c.data)}, às {c.hora}</p>
+        <p className="font-bold">Horário atual: {diaMes(c.data)}, às {c.hora}</p>
         <p className="text-sm text-brand-muted">Ele será mantido até você confirmar a alteração.</p>
       </div>
       <h3 className="mt-4 font-bold">Novo dia</h3>
@@ -55,7 +56,7 @@ export function ModalRemarcar({ c, onClose, onConfirm }: { c: Consulta; onClose:
         {dias.map((d) => <button key={d} aria-pressed={d === dia} onClick={() => setDia(d)} className={`chip ${d === dia ? '!border-brand !bg-brand !text-white' : ''}`}>{abreviado(d)}</button>)}
       </div>
       {dia && <>
-        <h3 className="mt-4 font-bold">Horários de {semana(dia).toLowerCase()}, {br(dia)}</h3>
+        <h3 className="mt-4 font-bold">Horários de {semana(dia).toLowerCase()}, {diaMes(dia)}</h3>
         <div className="mt-2 flex flex-wrap gap-2">
           {horas.map((h) => <button key={h} aria-pressed={h === hora} onClick={() => setHora(h)} className={`chip ${h === hora ? '!border-brand !bg-brand !text-white' : ''}`}>{h}</button>)}
         </div>

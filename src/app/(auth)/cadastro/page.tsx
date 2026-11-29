@@ -2,6 +2,8 @@
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import AuthShell, { BotaoGoogle, Divisor, IlustracaoPrancheta } from '@/components/AuthShell';
+import CampoSenha from '@/components/CampoSenha';
 import { destinoSeguro } from '@/lib/auth';
 import { mascaraCpf, mascaraTelefone } from '@/lib/mascaras';
 import { cadastrar } from '@/services/api';
@@ -34,24 +36,27 @@ function Cadastro() {
   );
 
   return (
-    <div className="container-x max-w-xl py-10">
-      <h1 className="text-center text-2xl font-bold sm:text-3xl">Criar conta</h1>
-      <p className="mb-6 mt-2 text-center text-brand-muted">Informe seus dados uma vez e agende suas consultas com poucos cliques.</p>
-      <form onSubmit={enviar} className="card grid gap-4 p-6 md:grid-cols-2">
-        <div className="md:col-span-2">{campo('nome', 'Nome completo', { autoComplete: 'name', maxLength: 120 })}</div>
+    <AuthShell ilustracao={<IlustracaoPrancheta />} topo={{ href: `/entrar?next=${encodeURIComponent(next)}`, label: 'Entrar' }}
+      titulo={<>Crie sua conta no<br className="hidden lg:block" /> AgendaClínica</>} texto="Informe seus dados uma vez e agende suas consultas com poucos cliques.">
+      <h1 className="text-3xl font-bold">Criar conta</h1>
+      <p className="mb-5 mt-1 text-brand-muted">Preencha seus dados para começar. Todos os campos são obrigatórios.</p>
+      <form onSubmit={enviar} className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">{campo('nome', 'Nome completo', { autoComplete: 'name', maxLength: 120, placeholder: 'Digite seu nome completo' })}</div>
         {campo('cpf', 'CPF', { inputMode: 'numeric', placeholder: '000.000.000-00' }, (e) => setF({ ...f, cpf: mascaraCpf(e.target.value) }))}
         {campo('nascimento', 'Data de nascimento', { type: 'date', autoComplete: 'bday', max: new Date().toISOString().slice(0, 10) })}
-        {campo('email', 'E-mail', { type: 'email', autoComplete: 'email' })}
+        {campo('email', 'E-mail', { type: 'email', autoComplete: 'email', placeholder: 'voce@exemplo.com' })}
         {campo('telefone', 'Telefone com DDD', { inputMode: 'tel', placeholder: '(87) 99999-9999', autoComplete: 'tel' }, (e) => setF({ ...f, telefone: mascaraTelefone(e.target.value) }))}
-        {campo('senha', 'Senha (mínimo 8 caracteres)', { type: 'password', minLength: 8, autoComplete: 'new-password' })}
-        {campo('confirma', 'Confirme a senha', { type: 'password', minLength: 8, autoComplete: 'new-password' })}
-        {erro && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 md:col-span-2">{erro}</p>}
-        <button type="submit" className="btn-primary md:col-span-2" disabled={busy}>{busy ? 'Criando conta…' : 'Criar conta e continuar'}</button>
+        <CampoSenha id="senha" label="Senha (mínimo 8 caracteres)" value={f.senha} onChange={(v) => setF({ ...f, senha: v })} placeholder="Crie uma senha" autoComplete="new-password" minLength={8} />
+        <CampoSenha id="confirma" label="Confirme a senha" value={f.confirma} onChange={(v) => setF({ ...f, confirma: v })} placeholder="Repita a senha" autoComplete="new-password" minLength={8} />
+        {erro && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 sm:col-span-2">{erro}</p>}
+        <button type="submit" className="btn-primary sm:col-span-2" disabled={busy}>{busy ? 'Criando conta…' : 'Criar conta e continuar'}</button>
       </form>
-      <p className="mt-4 text-center text-sm text-brand-muted">
+      <Divisor texto="Ou cadastre-se com" />
+      <BotaoGoogle onClick={() => setErro('O cadastro com Google ainda não está disponível. Use o formulário acima.')} />
+      <p className="mt-5 text-center text-sm text-brand-muted">
         Já tem conta? <Link href={`/entrar?next=${encodeURIComponent(next)}`} className="font-bold text-brand underline">Entrar</Link>
       </p>
-    </div>
+    </AuthShell>
   );
 }
 export default function Page() { return <Suspense><Cadastro /></Suspense>; }

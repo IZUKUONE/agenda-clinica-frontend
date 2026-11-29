@@ -12,3 +12,11 @@ export const extenso = (s: string) => `${semana(s)}, ${parse(s).getDate()} de ${
 export const extensoLongo = (s: string) => `${semana(s, false)}, ${parse(s).getDate()} de ${MES[parse(s).getMonth()]} de ${parse(s).getFullYear()}`;
 export const br = (s: string) => s.split('-').reverse().join('/');
 export const abreviado = (s: string) => `${semana(s).slice(0, 3)}, ${String(parse(s).getDate()).padStart(2, '0')} ${MES[parse(s).getMonth()].slice(0, 3)}`;
+export const diaMes = (s: string) => `${parse(s).getDate()} de ${MES[parse(s).getMonth()]}`;
+export const dataLonga = (s: string) => `${diaMes(s)} de ${parse(s).getFullYear()}`;
+export const mesCurto = (d: Date) => MES[d.getMonth()].slice(0, 3);
+export const fimConsulta = (hora: string, min = 30) => {
+  const [h, m] = hora.split(':').map(Number);
+  const t = h * 60 + m + min;
+  return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+};

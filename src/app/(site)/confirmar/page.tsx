@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { extensoLongo } from '@/lib/datas';
+import { extensoLongo, fimConsulta } from '@/lib/datas';
 import { useSessao } from '@/lib/auth';
 import { criarConsulta, obterPaciente, obterProfissional } from '@/services/api';
 import { Atendimento, Paciente, Profissional } from '@/types';
@@ -37,8 +37,7 @@ function Confirmar() {
   if (!p) return erro
     ? <div className="container-x py-10"><p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{erro} <Link href="/buscar" className="font-bold underline">Voltar à busca</Link></p></div>
     : <div className="container-x py-10 text-brand-muted">Carregando…</div>;
-  const [h, m] = hora.split(':').map(Number);
-  const fim = `${String(m + 30 >= 60 ? h + 1 : h).padStart(2, '0')}:${String((m + 30) % 60).padStart(2, '0')}`;
+  const fim = fimConsulta(hora);
 
   return (
     <div className="container-x max-w-4xl py-8">
@@ -46,7 +45,7 @@ function Confirmar() {
       <p className="mt-4 text-sm font-bold text-brand">1. Buscar consulta → 2. Revisar e confirmar</p>
       <h1 className="mt-4 text-2xl font-bold sm:text-3xl">Revise sua consulta</h1>
       <p className="mb-6 mt-2 text-brand-muted">Confira o profissional, o local e o horário antes de confirmar.</p>
-      <div className="card grid gap-6 p-6 md:grid-cols-[1.4fr_1fr]">
+      <div className="card grid gap-6 p-4 sm:p-6 md:grid-cols-[1.4fr_1fr]">
         <div>
           <h2 className="text-2xl font-bold">{p.especialidade}</h2>
           <p className="mt-3 font-bold">{p.nome} • {p.crm}</p>
@@ -58,8 +57,6 @@ function Confirmar() {
           <p className="text-sm text-brand-muted">{p.endereco}</p>
           <p className="mt-3 font-bold">Convênio: {conv}</p>
           <p className="mt-3 font-bold">Paciente: {paciente?.nome ?? sessao.nome}</p>
-          {paciente && <p className="text-sm text-brand-muted">{paciente.email} • {paciente.telefone}</p>}
-          <p className="mt-4 font-medium">Seus dados estão corretos?</p>
         </div>
         <aside className="h-fit rounded-xl border border-brand-line bg-brand-bg p-5 text-sm">
           <h3 className="text-lg font-bold">Prepare-se para a consulta</h3>
@@ -67,15 +64,16 @@ function Confirmar() {
           <p className="mt-3 font-bold">Chegue com 15 minutos de antecedência.</p>
           <p className="mt-2 text-brand-muted">Após confirmar, consulte os detalhes em Minha agenda.</p>
         </aside>
-      </div>
-      {erro && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{erro} <Link href="/buscar" className="font-bold underline">Voltar à busca</Link></p>}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-brand-muted">Você pode remarcar ou cancelar depois, pela Minha agenda.</p>
-        <div className="flex gap-2">
-          <Link href="/buscar" className="btn-outline">Alterar horário</Link>
-          <button className="btn-primary" disabled={busy} onClick={confirmar}>{busy ? 'Confirmando…' : 'Confirmar consulta'}</button>
+        <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-2">
+          <p className="font-medium">Seus dados estão corretos?</p>
+          <div className="flex w-full gap-2 sm:w-auto">
+            <Link href="/buscar" className="btn-outline flex-1 sm:flex-none">Alterar horário</Link>
+            <button className="btn-primary flex-1 sm:flex-none" disabled={busy} onClick={confirmar}>{busy ? 'Confirmando…' : 'Confirmar consulta'}</button>
+          </div>
         </div>
       </div>
+      {erro && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{erro} <Link href="/buscar" className="font-bold underline">Voltar à busca</Link></p>}
+      <p className="mt-4 text-sm text-brand-muted">Você pode remarcar ou cancelar depois, pela Minha agenda.</p>
     </div>
   );
 }
