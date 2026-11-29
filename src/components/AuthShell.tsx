@@ -1,5 +1,17 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, Plus } from 'lucide-react';
+import ilustracaoCalendario from '@/assets/images/auth-calendario.webp';
+import ilustracaoPrancheta from '@/assets/images/auth-prancheta.webp';
+
+function Logo() {
+  return (
+    <Link href="/" className="flex items-center gap-2 text-xl font-bold text-brand">
+      <span aria-hidden className="grid h-7 w-7 place-items-center rounded-full bg-brand text-white"><Plus size={16} strokeWidth={3} /></span>
+      AgendaClínica
+    </Link>
+  );
+}
 
 type Props = {
   titulo: React.ReactNode; texto: string; ilustracao: React.ReactNode;
@@ -9,18 +21,16 @@ type Props = {
 export default function AuthShell({ titulo, texto, ilustracao, topo, estreito, children }: Props) {
   return (
     <div className="min-h-screen bg-white lg:grid lg:grid-cols-2">
-      <aside className="flex flex-col bg-[#edf7f0] px-5 py-5 sm:px-8 lg:min-h-screen lg:px-12 lg:py-8">
-        <Link href="/" className="flex items-center gap-2 text-xl font-bold text-brand">
-          <span aria-hidden className="grid h-7 w-7 place-items-center rounded-full bg-brand text-white"><Plus size={16} strokeWidth={3} /></span>
-          AgendaClínica
-        </Link>
-        <div aria-hidden className="hidden flex-1 items-center justify-center py-8 lg:flex">{ilustracao}</div>
-        <div className="mt-5 lg:mt-0 lg:pb-16">
-          <h2 className="text-2xl font-bold leading-tight text-brand sm:text-3xl">{titulo}</h2>
-          <p className="mt-2 max-w-sm text-brand-muted lg:mt-3">{texto}</p>
+      <aside className="hidden flex-col bg-[#edf7f0] px-12 py-8 lg:flex lg:min-h-screen">
+        <Logo />
+        <div aria-hidden className="flex flex-1 items-center justify-center py-8">{ilustracao}</div>
+        <div className="pb-16">
+          <h2 className="text-3xl font-bold leading-tight text-brand">{titulo}</h2>
+          <p className="mt-3 max-w-sm text-brand-muted">{texto}</p>
         </div>
       </aside>
       <div className="flex flex-col px-5 py-5 sm:px-10 lg:min-h-screen lg:px-14 lg:py-8">
+        <div className="mb-4 lg:hidden"><Logo /></div>
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="inline-flex items-center gap-2 py-2 text-sm font-medium text-brand hover:underline"><ArrowLeft size={16} aria-hidden /> Voltar ao início</Link>
           <Link href={topo.href} className="btn-outline">{topo.label}</Link>
@@ -61,32 +71,9 @@ export function BotaoGoogle({ onClick }: { onClick: () => void }) {
 }
 
 export function IlustracaoCalendario() {
-  return (
-    <svg viewBox="0 0 260 220" className="w-64" fill="none" stroke="#235e3f" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
-      <rect x="62" y="30" width="136" height="130" rx="16" fill="#fff" />
-      <path d="M62 56a16 16 0 0 1 16-16h104a16 16 0 0 1 16 16v14H62z" fill="#235e3f" />
-      <rect x="92" y="14" width="12" height="28" rx="6" fill="#c0e6d0" /><rect x="156" y="14" width="12" height="28" rx="6" fill="#c0e6d0" />
-      <circle cx="130" cy="112" r="30" fill="#edf7f0" stroke="none" />
-      <path d="m114 112 12 12 22-24" strokeWidth="9" />
-      <path d="M40 120c-6 22 2 50 8 56l36-4c8-2 12-8 6-14l-20-8 4-14c2-6-4-10-8-4l-8 12" fill="#c0e6d0" />
-      <path d="M220 120c6 22-2 50-8 56l-36-4c-8-2-12-8-6-14l20-8-4-14c-2-6 4-10 8-4l8 12" fill="#c0e6d0" />
-    </svg>
-  );
+  return <Image src={ilustracaoCalendario} alt="" priority className="h-auto w-full max-w-md" />;
 }
 
 export function IlustracaoPrancheta() {
-  return (
-    <svg viewBox="0 0 260 240" className="w-64" fill="none" stroke="#235e3f" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
-      <rect x="50" y="40" width="130" height="150" rx="10" fill="#fff" />
-      <path d="M50 50a10 10 0 0 1 10-10h110a10 10 0 0 1 10 10v22H50z" fill="#c0e6d0" />
-      <rect x="92" y="28" width="46" height="20" rx="8" fill="#235e3f" />
-      <rect x="66" y="88" width="62" height="62" rx="16" fill="#edf7f0" />
-      <circle cx="97" cy="110" r="10" fill="#8a9a90" /><path d="M80 142a17 14 0 0 1 34 0z" fill="#c0e6d0" />
-      <path d="M150 100h26M163 87v26" stroke="#235e3f" strokeWidth="9" />
-      <circle cx="108" cy="176" r="14" fill="#c0e6d0" /><circle cx="108" cy="176" r="6" fill="#fff" />
-      <path d="M190 78c-6 20-4 36 6 48 8 10 16 12 16 40" />
-      <path d="M212 166c-4 26-30 34-44 20" strokeWidth="5" />
-      <path d="M40 150c-12 4-16 20-10 34" stroke="#235e3f" /><path d="M32 160c14-6 24 6 12 16" fill="#c0e6d0" />
-    </svg>
-  );
+  return <Image src={ilustracaoPrancheta} alt="" priority className="h-auto w-full max-w-md" />;
 }

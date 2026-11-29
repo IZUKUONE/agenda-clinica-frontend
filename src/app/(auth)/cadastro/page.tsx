@@ -43,7 +43,7 @@ function Cadastro() {
       <form onSubmit={enviar} className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">{campo('nome', 'Nome completo', { autoComplete: 'name', maxLength: 120, placeholder: 'Digite seu nome completo' })}</div>
         {campo('cpf', 'CPF', { inputMode: 'numeric', placeholder: '000.000.000-00' }, (e) => setF({ ...f, cpf: mascaraCpf(e.target.value) }))}
-        {campo('nascimento', 'Data de nascimento', { type: 'date', autoComplete: 'bday', max: new Date().toISOString().slice(0, 10) })}
+        {campo('nascimento', 'Data de nascimento', { type: 'date', className: 'input min-h-[42px] appearance-none text-left', autoComplete: 'bday', max: new Date().toISOString().slice(0, 10) })}
         {campo('email', 'E-mail', { type: 'email', autoComplete: 'email', placeholder: 'voce@exemplo.com' })}
         {campo('telefone', 'Telefone com DDD', { inputMode: 'tel', placeholder: '(87) 99999-9999', autoComplete: 'tel' }, (e) => setF({ ...f, telefone: mascaraTelefone(e.target.value) }))}
         <CampoSenha id="senha" label="Senha (mínimo 8 caracteres)" value={f.senha} onChange={(v) => setF({ ...f, senha: v })} placeholder="Crie uma senha" autoComplete="new-password" minLength={8} />
