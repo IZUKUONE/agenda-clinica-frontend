@@ -7,7 +7,7 @@ import Calendario from '@/components/Calendario';
 import StatusBadge from '@/components/StatusBadge';
 import { ModalCancelar, ModalRemarcar } from '@/components/ModaisAgenda';
 import { br, extenso, HOJE, parse, semana } from '@/lib/datas';
-import { cancelarConsulta, listarConsultas, remarcarConsulta } from '@/services/api';
+import { cancelarConsulta, listarConsultas, remarcarConsulta, sair } from '@/services/api';
 import { Consulta } from '@/types';
 
 type Aviso = { t: string; d: string };
@@ -57,7 +57,11 @@ function Agenda() {
             {!prox ? 'Nenhuma consulta futura.' : `${futuras.length} ${futuras.length === 1 ? 'consulta futura' : 'consultas futuras'} • próxima: ${extenso(prox.data).split(', ')[1]}, às ${prox.hora}.`}
           </p>
         </div>
-        <Link href="/buscar" className="btn-primary">+ Nova consulta</Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="hidden text-sm sm:inline">Olá, <b>{sessao.nome.split(' ')[0]}</b></span>
+          <button className="btn-outline" onClick={async () => { await sair(); router.push('/'); }}>Sair da conta</button>
+          <Link href="/buscar" className="btn-primary">+ Nova consulta</Link>
+        </div>
       </div>
 
       <div className="mt-5 flex items-center justify-between gap-2">
