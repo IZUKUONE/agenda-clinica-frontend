@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CalendarCheck, CalendarDays, FileCheck, Search } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -12,11 +12,36 @@ const passos: [string, string, LucideIcon, string][] = [
   ['Acompanhar, remarcar ou cancelar', 'Veja seus horários em Minha agenda. Acompanhe os lembretes por WhatsApp ou e-mail, quando habilitados.', CalendarCheck, 'bg-emerald-300'],
 ];
 
+const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+const filtrar = (termo: string) => {
+  const palavras = termo.split(/\s+/).filter(Boolean);
+  return FAQ.map((f, i) => ({ ...f, i })).filter((f) => {
+    const texto = norm(`${f.p} ${f.r}`);
+    return palavras.every((w) => texto.includes(w));
+  });
+};
+
 export default function Ajuda() {
   const [q, setQ] = useState('');
   const [aberta, setAberta] = useState<number | null>(0);
-  const termo = q.trim().toLowerCase();
-  const itens = FAQ.map((f, i) => ({ ...f, i })).filter((f) => !termo || (f.p + f.r).toLowerCase().includes(termo));
+  const termo = norm(q);
+  const itens = filtrar(termo);
+
+  useEffect(() => {
+    if (!termo) return;
+    const r = filtrar(termo);
+    if (r.length === 1) setAberta(r[0].i);
+  }, [termo]);
+
+  const irParaResultados = () => {
+    document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const aplicarAtalho = (texto: string) => {
+    setQ(texto);
+    irParaResultados();
+  };
 
   return (
     <>
@@ -26,7 +51,11 @@ export default function Ajuda() {
           <h1 className="mt-4 text-center text-2xl font-bold sm:text-3xl">Central de ajuda</h1>
           <p className="mt-2 text-center text-brand-muted">Tire dúvidas simples sobre como buscar horários, agendar, remarcar ou cancelar consultas.</p>
 
-          <form className="mx-auto mt-6 max-w-2xl" onSubmit={(e) => e.preventDefault()} role="search">
+          <form
+            className="mx-auto mt-6 max-w-2xl"
+            onSubmit={(e) => { e.preventDefault(); irParaResultados(); }}
+            role="search"
+          >
             <label htmlFor="busca-ajuda" className="mb-1 block text-sm font-medium">Qual é a sua dúvida?</label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <div className="relative flex-1">
@@ -36,7 +65,7 @@ export default function Ajuda() {
               <button type="submit" className="btn-primary sm:px-8">Buscar</button>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm"><b>Atalhos:</b>
-              {['Remarcar', 'Cancelar', 'Lembrete', 'Convênio'].map((a) => <button type="button" key={a} className="chip" onClick={() => setQ(a)}>{a}</button>)}
+              {['Remarcar', 'Cancelar', 'Lembrete', 'Convênio'].map((a) => <button type="button" key={a} className="chip" onClick={() => aplicarAtalho(a)}>{a}</button>)}
               <button type="button" className="chip" onClick={() => setQ('')}>Limpar busca</button></div>
           </form>
         </div>
@@ -61,7 +90,7 @@ export default function Ajuda() {
         </div>
       </section>
 
-      <section className="bg-brand-bg">
+      <section id="faq" className="scroll-mt-20 bg-brand-bg">
         <div className="container-x py-10">
           <h2 className="text-2xl font-bold">Perguntas frequentes</h2>
           <p className="mt-1 text-sm text-brand-muted">Clique em uma pergunta para abrir ou fechar a resposta.</p>
@@ -80,7 +109,7 @@ export default function Ajuda() {
                     {f.p}<span className="shrink-0 text-sm font-medium text-brand">{on ? 'Ocultar resposta −' : 'Ver resposta +'}</span>
                   </button>
                   {on && <div className="space-y-2 px-4 pb-4 text-sm text-brand-muted">
-                    {f.r.split('\n').map((par) => <p key={par}>{par}</p>)}
+                    {f.r.split('\n').map((par, k) => <p key={k}>{par}</p>)}
                     {f.i === 0 && <Link href="/agenda" className="btn-outline mt-1">Ver minha agenda</Link>}</div>}
                 </div>
               );
