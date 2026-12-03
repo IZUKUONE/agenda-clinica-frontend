@@ -1,6 +1,6 @@
 import { Status } from '@/types';
 const estilo: Record<Status, [string, string]> = {
-  Confirmada: ['✓', 'bg-emerald-200 text-brand'], Agendada: ['◷', 'bg-emerald-300 text-brand'],
+  Confirmada: ['✓', 'bg-brand text-white'], Agendada: ['◷', 'bg-brand-light text-brand'],
   Concluída: ['✓', 'bg-brand-bg text-brand-ink border border-brand-line'], Cancelada: ['×', 'bg-brand-bg text-brand-ink border border-brand-line'],
 };
 /** `bloco` = faixa de largura total (painel lateral do calendário); padrão = etiqueta compacta (lista). */

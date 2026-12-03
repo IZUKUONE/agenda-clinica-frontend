@@ -5,7 +5,7 @@ import { Atendimento, Filtros, Opcoes } from '@/types';
 
 type Props = { inicial?: Filtros; onBuscar: (f: Filtros) => void; variante?: 'home' | 'busca' };
 
-const EXEMPLOS = { local: 'Ex.: Clínica de Olhos', bairro: 'Ex.: Centro, Vila Mariana', cidade: 'Ex.: São Paulo' } as const;
+const EXEMPLOS = { local: 'Ex.: Hospital Dom Malan', bairro: 'Ex.: Centro, São José', cidade: 'Ex.: Petrolina' } as const;
 
 export default function FiltrosBusca({ inicial = {}, onBuscar, variante = 'busca' }: Props) {
   const home = variante === 'home';
@@ -15,10 +15,26 @@ export default function FiltrosBusca({ inicial = {}, onBuscar, variante = 'busca
   useEffect(() => { opcoes().then(setO).catch(() => undefined); }, []);
   useEffect(() => { setF({ tipo: 'Presencial', ...(JSON.parse(chave) as Filtros) }); }, [chave]);
 
+  // Com uma clínica escolhida, bairro e cidade vêm do cadastro dela.
+  const unidade = o?.unidades.find((u) => u.local === f.local);
+  const atual: Filtros = unidade ? { ...f, bairro: unidade.bairro, cidade: unidade.cidade } : f;
+
+  const alterar = (k: keyof Filtros, v: string | undefined) => {
+    const novo: Filtros = { ...atual, [k]: v };
+    // Trocar ou limpar a clínica descarta o bairro e a cidade da anterior.
+    if (k === 'local') { novo.bairro = undefined; novo.cidade = undefined; }
+    // Escolher outro bairro ou cidade desmarca a clínica, para a busca não ficar contraditória.
+    if (unidade && (k === 'bairro' || k === 'cidade') && v !== unidade[k]) {
+      novo.local = undefined;
+      if (k === 'cidade') novo.bairro = undefined;
+    }
+    setF(novo);
+  };
+
   const campo = (k: keyof Filtros, label: string, itens: string[] | undefined, vazio: string, dica?: string) => (
     <div>
       <label htmlFor={`f-${k}`} className="mb-1 block text-sm font-medium">{label}</label>
-      <select id={`f-${k}`} className={`select ${f[k] ? '' : 'text-brand-muted'}`} value={f[k] ?? ''} onChange={(e) => setF({ ...f, [k]: e.target.value || undefined })}>
+      <select id={`f-${k}`} className={`select ${atual[k] ? '' : 'text-brand-muted'}`} value={atual[k] ?? ''} onChange={(e) => alterar(k, e.target.value || undefined)}>
         <option value="">{vazio}</option>
         {itens?.map((i) => <option key={i} value={i}>{i}</option>)}
       </select>
@@ -27,7 +43,7 @@ export default function FiltrosBusca({ inicial = {}, onBuscar, variante = 'busca
   );
 
   return (
-    <form className="card p-4 sm:p-6" onSubmit={(e) => { e.preventDefault(); onBuscar(f); }}>
+    <form className="card p-4 sm:p-6" onSubmit={(e) => { e.preventDefault(); onBuscar(atual); }}>
       {!home && (
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-bold">Como você quer se consultar?</h2>

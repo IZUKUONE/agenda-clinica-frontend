@@ -85,6 +85,7 @@ export async function opcoes(): Promise<Opcoes> {
   const uniq = (a: string[]) => Array.from(new Set(a.filter(Boolean))).sort((x, y) => x.localeCompare(y, 'pt-BR'));
   return {
     bairros: uniq(unidades.map((u) => u.neighborhood)), locais: uniq(unidades.map((u) => u.name)), cidades: uniq(unidades.map((u) => u.city)),
+    unidades: unidades.map((u) => ({ local: u.name, bairro: u.neighborhood, cidade: u.city })),
     convenios: conv.map((c) => c.name), especialidades: esp.map((e) => e.name),
   };
 }

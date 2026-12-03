@@ -95,7 +95,6 @@ function Agenda() {
                     <p className="text-sm">Convênio: {c.convenio}</p>
                     <div className="grid gap-2 pt-2">
                       <button className="btn-primary" onClick={() => setRemarcando(c)}>Remarcar</button>
-                      <button className="btn-outline gap-2" onClick={() => setAdicionando(c)}><CalendarPlus size={16} aria-hidden /> Adicionar ao meu calendário</button>
                       <button className="btn-outline" onClick={() => setCancelando(c)}>Cancelar consulta</button>
                     </div>
                     <p className="text-xs text-brand-muted">Nenhuma alteração é feita sem a sua confirmação.</p>

@@ -4,7 +4,9 @@ export type Status = 'Agendada' | 'Confirmada' | 'Concluída' | 'Cancelada';
 export interface Filtros {
   tipo?: Atendimento; bairro?: string; local?: string; cidade?: string; convenio?: string; especialidade?: string;
 }
-export interface Opcoes { bairros: string[]; locais: string[]; cidades: string[]; convenios: string[]; especialidades: string[] }
+export interface Opcoes { bairros: string[]; locais: string[]; cidades: string[]; convenios: string[]; especialidades: string[];
+  unidades: { local: string; bairro: string; cidade: string }[];
+}
 export interface Profissional {
   id: number; nome: string; especialidade: string; crm: string; convenios: string[];
   local: string; bairro: string; cidade: string; endereco: string; tipos: Atendimento[];

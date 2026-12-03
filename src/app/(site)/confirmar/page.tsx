@@ -1,25 +1,38 @@
 'use client';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { extensoLongo, fimConsulta } from '@/lib/datas';
+import StatusBadge from '@/components/StatusBadge';
+import { ModalAdicionarCalendario, ModalCancelar } from '@/components/ModaisAgenda';
+import { extensoLongo, fimConsulta, HOJE } from '@/lib/datas';
+import { partesEndereco } from '@/lib/consulta';
 import { useSessao } from '@/lib/auth';
-import { criarConsulta, obterPaciente, obterProfissional } from '@/services/api';
-import { Atendimento, Paciente, Profissional } from '@/types';
+import { cancelarConsulta, criarConsulta, listarConsultas, obterPaciente, obterProfissional } from '@/services/api';
+import { Atendimento, Consulta, Paciente, Profissional } from '@/types';
 
+/**
+ * Antes de agendar: /confirmar?prof=…&data=…&hora=… (revisão).
+ * Depois de agendar: /confirmar?id=… (mesmo cartão, com status e ações).
+ */
 function Confirmar() {
   const sp = useSearchParams();
   const router = useRouter();
-  const [p, setP] = useState<Profissional>();
   const { sessao, pronto } = useSessao();
+  const [p, setP] = useState<Profissional>();
+  const [c, setC] = useState<Consulta>();
   const [paciente, setPaciente] = useState<Paciente>();
   const [erro, setErro] = useState('');
   const [busy, setBusy] = useState(false);
-  const data = sp.get('data') ?? '', hora = sp.get('hora') ?? '', tipo = (sp.get('tipo') ?? 'Presencial') as Atendimento, conv = sp.get('conv') ?? '';
+  const [modal, setModal] = useState<'adicionar' | 'cancelar'>();
+  const id = Number(sp.get('id'));
+  const prof = Number(sp.get('prof'));
+  const tipo = (sp.get('tipo') ?? 'Presencial') as Atendimento;
 
-  useEffect(() => {
-    obterProfissional(Number(sp.get('prof'))).then((x) => (x ? setP(x) : setErro('Não encontramos esse profissional.')));
-  }, [sp]);
+  const carregar = useCallback(async () => {
+    const achada = (await listarConsultas()).find((x) => x.id === id);
+    if (!achada) throw new Error('Não encontramos essa consulta.');
+    setC(achada);
+  }, [id]);
 
   useEffect(() => {
     if (!pronto) return;
@@ -27,53 +40,76 @@ function Confirmar() {
     obterPaciente().then(setPaciente).catch(() => undefined);
   }, [pronto, sessao, sp, router]);
 
+  useEffect(() => {
+    if (id) { if (sessao) carregar().catch((e: Error) => setErro(e.message)); return; }
+    obterProfissional(prof).then((x) => (x ? setP(x) : setErro('Não encontramos esse profissional.')));
+  }, [id, prof, sessao, carregar]);
+
   const confirmar = async () => {
     if (!p) return;
     setBusy(true); setErro('');
-    try { await criarConsulta({ profissionalId: p.id, data, hora, tipo, convenio: conv }); router.push('/agenda?msg=agendada'); }
-    catch (e) { setErro((e as Error).message); setBusy(false); }
+    try {
+      const nova = await criarConsulta({ profissionalId: p.id, data: sp.get('data') ?? '', hora: sp.get('hora') ?? '', tipo, convenio: sp.get('conv') ?? '' });
+      setC(nova);
+      router.replace(`/confirmar?id=${nova.id}`);
+    } catch (e) { setErro((e as Error).message); setBusy(false); }
   };
+
+  const feita = id && c?.id === id ? c : undefined;
+  const pendente = !id ? p : undefined;
   if (!sessao) return <div className="container-x py-10 text-brand-muted">Carregando…</div>;
-  if (!p) return erro
+  if (!feita && !pendente) return erro
     ? <div className="container-x py-10"><p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{erro} <Link href="/buscar" className="font-bold underline">Voltar à busca</Link></p></div>
     : <div className="container-x py-10 text-brand-muted">Carregando…</div>;
-  const fim = fimConsulta(hora);
+
+  const d = feita
+    ? { especialidade: feita.especialidade, profissional: feita.profissional, crm: feita.crm, data: feita.data, hora: feita.hora, tipo: feita.tipo, convenio: feita.convenio }
+    : { especialidade: pendente!.especialidade, profissional: pendente!.nome, crm: pendente!.crm, data: sp.get('data') ?? '', hora: sp.get('hora') ?? '', tipo, convenio: sp.get('conv') ?? '' };
+
+  let local = 'Teleconsulta';
+  let endereco = 'O link de acesso ficará disponível na Minha agenda, no dia da consulta.';
+  if (d.tipo === 'Presencial' && feita) {
+    const { rua, resto, bairro } = partesEndereco(feita);
+    const cidade = resto.split(', ')[1];
+    local = [feita.local, bairro].filter(Boolean).join(' • ');
+    endereco = cidade ? `${rua} — ${cidade}, PE` : rua;
+  } else if (d.tipo === 'Presencial' && pendente) {
+    local = `${pendente.local} • ${pendente.bairro}`;
+    endereco = `${pendente.endereco}, PE`;
+  }
+  const ativa = feita && (feita.status === 'Agendada' || feita.status === 'Confirmada') && feita.data >= HOJE;
 
   return (
-    <div className="container-x max-w-4xl py-8">
+    <div className="container-x py-8">
       <Link href="/buscar" className="btn-outline">← Voltar à busca</Link>
-      <p className="mt-4 text-sm font-bold text-brand">1. Buscar consulta → 2. Revisar e confirmar</p>
-      <h1 className="mt-4 text-2xl font-bold sm:text-3xl">Revise sua consulta</h1>
-      <p className="mb-6 mt-2 text-brand-muted">Confira o profissional, o local e o horário antes de confirmar.</p>
-      <div className="card grid gap-6 p-4 sm:p-6 md:grid-cols-[1.4fr_1fr]">
-        <div>
-          <h2 className="text-2xl font-bold">{p.especialidade}</h2>
-          <p className="mt-3 font-bold">{p.nome} • {p.crm}</p>
-          <div className="my-4 rounded-lg bg-brand-light p-4 text-brand">
-            <p className="text-lg font-bold">{extensoLongo(data)}</p>
-            <p className="mt-1 font-bold">{hora} às {fim} • {tipo}</p>
-          </div>
-          <p className="font-bold">{p.local}{p.bairro !== 'Online' && ` • ${p.bairro}`}</p>
-          <p className="text-sm text-brand-muted">{p.endereco}</p>
-          <p className="mt-3 font-bold">Convênio: {conv}</p>
-          <p className="mt-3 font-bold">Paciente: {paciente?.nome ?? sessao.nome}</p>
-        </div>
-        <aside className="h-fit rounded-xl border border-brand-line bg-brand-bg p-5 text-sm">
-          <h3 className="text-lg font-bold">Prepare-se para a consulta</h3>
-          <ul className="mt-3 space-y-1 text-brand-muted"><li>• Documento com foto</li><li>• Carteirinha do convênio</li><li>• Exames anteriores, se tiver</li></ul>
-          <p className="mt-3 font-bold">Chegue com 15 minutos de antecedência.</p>
-          <p className="mt-2 text-brand-muted">Após confirmar, consulte os detalhes em Minha agenda.</p>
-        </aside>
-        <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-2">
-          <p className="font-medium">Seus dados estão corretos?</p>
-          <div className="flex w-full gap-2 sm:w-auto">
-            <Link href="/buscar" className="btn-outline flex-1 sm:flex-none">Alterar horário</Link>
-            <button className="btn-primary flex-1 sm:flex-none" disabled={busy} onClick={confirmar}>{busy ? 'Confirmando…' : 'Confirmar consulta'}</button>
-          </div>
+      <h1 className="mt-4 text-center text-2xl font-bold sm:text-3xl">Revise sua consulta</h1>
+      <div className="card mx-auto mt-6 max-w-xl p-5 sm:p-6">
+        {feita && <div className="mb-4"><StatusBadge status={feita.status} /></div>}
+        <h2 className="text-2xl font-bold">{d.especialidade}</h2>
+        <p className="mt-2 font-bold">{d.profissional} • {d.crm}</p>
+        <p className="mt-4 text-sm font-medium">{extensoLongo(d.data)} • {d.hora} às {fimConsulta(d.hora)} • {d.tipo}</p>
+        <p className="mt-4 text-sm font-bold">{local}</p>
+        <p className="text-sm text-brand-muted">{endereco}</p>
+        <p className="mt-4 text-sm">Convênio: {d.convenio}</p>
+        <p className="mt-4 text-sm">Paciente: {paciente?.nome ?? sessao.nome}</p>
+        {erro && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{erro}</p>}
+        <div className="mt-5 grid gap-2">
+          {!feita && <>
+            <button className="btn-primary" disabled={busy} onClick={confirmar}>{busy ? 'Confirmando…' : 'Confirmar consulta'}</button>
+            <Link href="/buscar" className="btn-outline">Alterar horário</Link>
+          </>}
+          {ativa && <>
+            <button className="btn-primary" onClick={() => router.push('/agenda?msg=agendada')}>Confirmar consulta</button>
+            <button className="btn-outline" onClick={() => setModal('adicionar')}>Adicionar ao meu calendário</button>
+            <button className="btn-outline" onClick={() => setModal('cancelar')}>Cancelar consulta</button>
+          </>}
         </div>
       </div>
-      {erro && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{erro} <Link href="/buscar" className="font-bold underline">Voltar à busca</Link></p>}
-      <p className="mt-4 text-sm text-brand-muted">Você pode remarcar ou cancelar depois, pela Minha agenda.</p>
+
+      {feita && modal === 'adicionar' && <ModalAdicionarCalendario c={feita} onClose={() => setModal(undefined)} />}
+      {feita && modal === 'cancelar' && <ModalCancelar c={feita} onClose={() => setModal(undefined)} onConfirm={async () => {
+        await cancelarConsulta(feita.id); router.push('/agenda');
+      }} />}
     </div>
   );
 }
