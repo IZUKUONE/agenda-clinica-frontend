@@ -4,7 +4,7 @@ import Modal from './Modal';
 import { Consulta } from '@/types';
 import { diasDisponiveis, horariosDoDia } from '@/services/api';
 import { Download, ExternalLink } from 'lucide-react';
-import { abreviado, br, dataLonga, diaMes, fimConsulta, semana } from '@/lib/datas';
+import { abreviado, br, dataLonga, diaMes, fimConsulta, HOJE, semana } from '@/lib/datas';
 import { localCurto } from '@/lib/consulta';
 import { baixarIcs, urlGoogleAgenda, urlOutlook } from '@/lib/calendario';
 
@@ -29,6 +29,15 @@ export function ModalCancelar({ c, onClose, onConfirm }: { c: Consulta; onClose:
   );
 }
 
+const MAX_DIAS = 10;
+
+/** Se o dia for hoje, esconde os horários que já passaram. */
+const futuros = (dia: string, horas: string[]) => {
+  if (dia !== HOJE) return horas;
+  const agora = new Date().toTimeString().slice(0, 5);
+  return horas.filter((h) => h > agora);
+};
+
 export function ModalRemarcar({ c, onClose, onConfirm }: { c: Consulta; onClose: () => void; onConfirm: (data: string, hora: string) => Promise<void> }) {
   const [dias, setDias] = useState<string[]>([]);
   const [dia, setDia] = useState<string>();
@@ -38,12 +47,21 @@ export function ModalRemarcar({ c, onClose, onConfirm }: { c: Consulta; onClose:
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    diasDisponiveis(c.profissionalId, 4).then((d) => { const l = d.filter((x) => x !== c.data).slice(0, 3); setDias(l); setDia(l[0]); });
+    (async () => {
+      try {
+        // O dia da consulta atual entra na lista se ainda tiver outro horário livre.
+        const mesmoDia = c.data >= HOJE ? futuros(c.data, await horariosDoDia(c.profissionalId, c.data, c.id)) : [];
+        const outros = (await diasDisponiveis(c.profissionalId, MAX_DIAS)).filter((x) => x !== c.data);
+        const l = mesmoDia.length ? [c.data, ...outros.slice(0, MAX_DIAS - 1)].sort() : outros;
+        setDias(l);
+        setDia(mesmoDia.length ? c.data : l[0]);
+      } catch (e) { setErro((e as Error).message); }
+    })();
   }, [c]);
   useEffect(() => {
     if (!dia) return;
     setHora(undefined);
-    horariosDoDia(c.profissionalId, dia, c.id).then(setHoras);
+    horariosDoDia(c.profissionalId, dia, c.id).then((h) => setHoras(futuros(dia, h))).catch((e: Error) => setErro(e.message));
   }, [dia, c]);
 
   return (
