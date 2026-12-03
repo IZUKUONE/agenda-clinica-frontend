@@ -73,7 +73,7 @@ function Agenda() {
 
       <div className="mt-5">
         {aba === 'cal' ? (
-          <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+          <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
             <Calendario ativas={futuras} mes={base} sel={dia} onSel={setSel} onMes={setMes} />
             <aside className="card h-fit p-5">
               <h2 className="text-xl font-bold">{extenso(dia)}</h2>
