@@ -29,7 +29,7 @@ export function ModalCancelar({ c, onClose, onConfirm }: { c: Consulta; onClose:
   );
 }
 
-const MAX_DIAS = 10;
+const MAX_DIAS = 5;
 
 /** Se o dia for hoje, esconde os horários que já passaram. */
 const futuros = (dia: string, horas: string[]) => {
