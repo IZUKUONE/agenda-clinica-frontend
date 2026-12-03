@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react';
 import Modal from './Modal';
 import { Consulta } from '@/types';
 import { diasDisponiveis, horariosDoDia } from '@/services/api';
-import { abreviado, br, dataLonga, diaMes, semana } from '@/lib/datas';
+import { Download, ExternalLink } from 'lucide-react';
+import { abreviado, br, dataLonga, diaMes, fimConsulta, semana } from '@/lib/datas';
 import { localCurto } from '@/lib/consulta';
+import { baixarIcs, urlGoogleAgenda, urlOutlook } from '@/lib/calendario';
 
 export function ModalCancelar({ c, onClose, onConfirm }: { c: Consulta; onClose: () => void; onConfirm: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
@@ -70,6 +72,35 @@ export function ModalRemarcar({ c, onClose, onConfirm }: { c: Consulta; onClose:
           Confirmar remarcação
         </button>
       </div>
+    </Modal>
+  );
+}
+
+export function ModalAdicionarCalendario({ c, onClose }: { c: Consulta; onClose: () => void }) {
+  const opcao = 'flex items-center gap-3 rounded-lg border border-brand-line bg-white p-3 text-left hover:bg-brand-soft';
+  return (
+    <Modal titulo="Adicionar ao meu calendário" onClose={onClose}>
+      <p className="mt-3 text-brand-muted">Escolha onde salvar. O compromisso é criado com data, horário e local da consulta, e com lembretes de 1 dia e 1 hora antes.</p>
+      <div className="mt-4 rounded-lg border border-brand-line bg-brand-bg p-4">
+        <p className="font-bold">{c.especialidade} • {dataLonga(c.data)}</p>
+        <p className="mt-2 font-bold">{c.hora} às {fimConsulta(c.hora)} • {c.profissional}</p>
+        <p className="mt-2 text-brand-muted">{c.tipo === 'Presencial' ? `Presencial • ${localCurto(c)}` : 'Teleconsulta'}</p>
+      </div>
+      <div className="mt-4 grid gap-2">
+        <a href={urlGoogleAgenda(c)} target="_blank" rel="noopener noreferrer" className={opcao}>
+          <ExternalLink size={18} aria-hidden className="shrink-0 text-brand" />
+          <span><span className="block font-bold">Google Agenda</span><span className="block text-sm text-brand-muted">Abre em uma nova aba para você salvar.</span></span>
+        </a>
+        <a href={urlOutlook(c)} target="_blank" rel="noopener noreferrer" className={opcao}>
+          <ExternalLink size={18} aria-hidden className="shrink-0 text-brand" />
+          <span><span className="block font-bold">Outlook</span><span className="block text-sm text-brand-muted">Abre em uma nova aba para você salvar.</span></span>
+        </a>
+        <button type="button" onClick={() => baixarIcs(c)} className={opcao}>
+          <Download size={18} aria-hidden className="shrink-0 text-brand" />
+          <span><span className="block font-bold">Apple Calendário e outros (.ics)</span><span className="block text-sm text-brand-muted">Baixa um arquivo que abre no app de calendário do aparelho.</span></span>
+        </button>
+      </div>
+      <button className="btn-outline mt-4 w-full" onClick={onClose}>Fechar</button>
     </Modal>
   );
 }

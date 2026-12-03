@@ -2,10 +2,11 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { CalendarPlus } from 'lucide-react';
 import { useSessao } from '@/lib/auth';
 import Calendario from '@/components/Calendario';
 import StatusBadge from '@/components/StatusBadge';
-import { ModalCancelar, ModalRemarcar } from '@/components/ModaisAgenda';
+import { ModalAdicionarCalendario, ModalCancelar, ModalRemarcar } from '@/components/ModaisAgenda';
 import { addDias, br, extenso, fimConsulta, HOJE, parse, semana } from '@/lib/datas';
 import { localCurto, partesEndereco } from '@/lib/consulta';
 import { cancelarConsulta, listarConsultas, remarcarConsulta } from '@/services/api';
@@ -24,9 +25,10 @@ function Agenda() {
   const [sel, setSel] = useState<string>();
   const [mes, setMes] = useState<Date>();
   const [periodo, setPeriodo] = useState<Periodo>('todos');
-  const [aviso, setAviso] = useState<Aviso | null>(sp.get('msg') === 'agendada' ? { t: 'Consulta agendada.', d: 'Confira os detalhes acima.' } : null);
+  const [aviso, setAviso] = useState<Aviso | null>(sp.get('msg') === 'agendada' ? { t: 'Consulta agendada.', d: 'Confira os detalhes acima. Você também pode adicioná-la ao seu calendário.' } : null);
   const [cancelando, setCancelando] = useState<Consulta>();
   const [remarcando, setRemarcando] = useState<Consulta>();
+  const [adicionando, setAdicionando] = useState<Consulta>();
 
   const carregar = useCallback(
     () => listarConsultas().then(setLista).catch((e: Error) => setAviso({ t: 'Não foi possível carregar suas consultas.', d: e.message })),
@@ -93,6 +95,7 @@ function Agenda() {
                     <p className="text-sm">Convênio: {c.convenio}</p>
                     <div className="grid gap-2 pt-2">
                       <button className="btn-primary" onClick={() => setRemarcando(c)}>Remarcar</button>
+                      <button className="btn-outline gap-2" onClick={() => setAdicionando(c)}><CalendarPlus size={16} aria-hidden /> Adicionar ao meu calendário</button>
                       <button className="btn-outline" onClick={() => setCancelando(c)}>Cancelar consulta</button>
                     </div>
                     <p className="text-xs text-brand-muted">Nenhuma alteração é feita sem a sua confirmação.</p>
@@ -133,8 +136,9 @@ function Agenda() {
                         <div className="mt-2"><StatusBadge status={c.status} /></div>
                       </div>
                     </div>
-                    {ativa(c) ? <div className="flex w-full gap-2 sm:w-auto">
+                    {ativa(c) ? <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
                       <button className="btn-outline flex-1 sm:flex-none" onClick={() => setRemarcando(c)}>Remarcar</button>
+                      <button className="btn-outline flex-1 gap-2 sm:flex-none" onClick={() => setAdicionando(c)}><CalendarPlus size={16} aria-hidden /> Adicionar ao calendário</button>
                       <button className="btn-outline flex-1 sm:flex-none" onClick={() => setCancelando(c)}>Cancelar consulta</button></div>
                       : <span className="text-sm text-brand-muted">{c.status === 'Concluída' ? 'Atendimento realizado' : 'Cancelada por você'}</span>}
                   </article>
@@ -155,6 +159,7 @@ function Agenda() {
         await cancelarConsulta(cancelando.id); await carregar(); setCancelando(undefined); setSel(undefined);
         setAviso({ t: 'Consulta cancelada. Seu horário foi liberado.', d: `A consulta de ${cancelando.especialidade} de ${extenso(cancelando.data).split(', ')[1]} está no seu histórico. Você pode fazer um novo agendamento.` });
       }} />}
+      {adicionando && <ModalAdicionarCalendario c={adicionando} onClose={() => setAdicionando(undefined)} />}
       {remarcando && <ModalRemarcar c={remarcando} onClose={() => setRemarcando(undefined)} onConfirm={async (data, hora) => {
         await remarcarConsulta(remarcando.id, data, hora); await carregar(); setRemarcando(undefined); setSel(data); setMes(parse(data));
         setAviso({ t: 'Consulta remarcada com sucesso.', d: `Novo horário: ${extenso(data).split(', ')[1]}, às ${hora} (${br(data)}). O horário anterior foi liberado.` });

@@ -34,7 +34,7 @@ function Entrar() {
           <input id="email" type="email" required autoComplete="email" placeholder="voce@exemplo.com" className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <CampoSenha id="senha" label="Senha" value={senha} onChange={setSenha} placeholder="Digite sua senha" autoComplete="current-password"
-          extra={<Link href="/ajuda" className="text-sm font-bold text-brand hover:underline">Esqueci minha senha</Link>} />
+          extra={<Link href={`/esqueci-senha?next=${encodeURIComponent(next)}`} className="text-sm font-bold text-brand hover:underline">Esqueci minha senha</Link>} />
         {erro && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{erro}</p>}
         <button type="submit" className="btn-primary w-full" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
       </form>
