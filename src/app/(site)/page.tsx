@@ -1,8 +1,6 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import FiltrosBusca from '@/components/FiltrosBusca';
 import IconeEspecialidade from '@/components/IconeEspecialidade';
 import { useSessao } from '@/lib/auth';
 import { CONVENIOS, DEPOIMENTOS, ESPECIALIDADES } from '@/lib/constantes';
@@ -16,7 +14,6 @@ const beneficios = [
 ];
 
 export default function Home() {
-  const router = useRouter();
   const { sessao } = useSessao();
   return (
     <>
@@ -48,15 +45,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="busca" className="bg-brand-bg py-10 md:py-12">
-        <div className="container-x">
-          <h2 className="text-center text-2xl font-bold sm:text-3xl">Localização, convênio e especialidade</h2>
-          <p className="mb-6 mt-2 text-center text-brand-muted">Use os filtros para encontrar horários disponíveis na sua região.</p>
-          <FiltrosBusca variante="home" onBuscar={(f) => router.push(`/buscar?${toQuery(f)}`)} />
-        </div>
-      </section>
-
-      <section className="bg-white">
+      <section className="bg-brand-bg">
         <div className="container-x py-10 md:py-12">
           <h2 className="mb-6 text-2xl font-bold">Para agendar com tranquilidade</h2>
           <div className="grid gap-4 md:grid-cols-3">
@@ -76,7 +65,6 @@ export default function Home() {
         <div className="container-x pb-10 pt-4 md:pb-12">
           <h2 className="text-center text-2xl font-bold sm:text-3xl">Convênios mais procurados</h2>
           <div className="mb-6 mt-4 flex flex-wrap justify-center gap-3">
-            <a href="#busca" className="btn-outline">Voltar</a>
             <Link href="/buscar" className="btn-primary">Ver todos os convênios</Link>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
@@ -104,7 +92,7 @@ export default function Home() {
           <h2 className="text-center text-2xl font-bold sm:text-3xl">Especialidades médicas</h2>
           <p className="mt-2 text-center text-brand-muted">Selecione uma especialidade para refinar a busca.</p>
           <div className="mb-6 mt-4 flex flex-wrap justify-center gap-3">
-            <a href="#busca" className="btn-outline">Buscar com filtros</a>
+            <Link href="/buscar" className="btn-outline">Buscar com filtros</Link>
             <Link href="/buscar" className="btn-primary">Ver todas as especialidades</Link>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
@@ -133,8 +121,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-white">
-        <div className="container-x grid gap-6 pb-10 md:grid-cols-[1fr_2fr] md:items-center md:pb-12">
+      <section className="bg-brand-bg">
+        <div className="container-x grid gap-6 pt-10 md:grid-cols-[1fr_2fr] md:items-center md:pt-12">
           <div>
             <h2 className="text-2xl font-bold sm:text-3xl">O que os pacientes<br className="hidden md:block" /> dizem</h2>
             <p className="mt-2 text-sm text-brand-muted">Avaliações reais sobre clareza para agendar e facilidade de uso.</p>
