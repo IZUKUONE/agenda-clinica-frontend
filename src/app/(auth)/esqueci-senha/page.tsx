@@ -3,7 +3,7 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { MailCheck } from 'lucide-react';
-import AuthShell, { IlustracaoCalendario } from '@/components/AuthShell';
+import AuthShell, { IlustracaoCodigoEnviado, IlustracaoRecuperarSenha } from '@/components/AuthShell';
 import { destinoSeguro } from '@/lib/auth';
 
 function EsqueciSenha() {
@@ -25,7 +25,7 @@ function EsqueciSenha() {
   };
 
   return (
-    <AuthShell estreito ilustracao={<IlustracaoCalendario />} topo={{ href: entrarHref, label: 'Entrar' }}
+    <AuthShell estreito ilustracao={enviado ? <IlustracaoCodigoEnviado /> : <IlustracaoRecuperarSenha />} topo={{ href: entrarHref, label: 'Entrar' }}
       titulo={<>Recupere o acesso<br className="hidden lg:block" /> à sua conta</>} texto="Informe o e-mail cadastrado e enviaremos um código para você criar uma nova senha.">
       {enviado ? (
         <div role="status" aria-live="polite">

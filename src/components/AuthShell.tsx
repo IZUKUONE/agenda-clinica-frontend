@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { ArrowLeft, Plus } from 'lucide-react';
 import ilustracaoCalendario from '@/assets/images/auth-calendario.webp';
 import ilustracaoPrancheta from '@/assets/images/auth-prancheta.webp';
+import ilustracaoRecuperarSenha from '@/assets/images/auth-recuperar-senha.webp';
+import ilustracaoCodigoEnviado from '@/assets/images/auth-codigo-enviado.webp';
 
 function Logo() {
   return (
@@ -76,4 +78,12 @@ export function IlustracaoCalendario() {
 
 export function IlustracaoPrancheta() {
   return <Image src={ilustracaoPrancheta} alt="" priority className="h-auto w-full max-w-md" />;
+}
+
+export function IlustracaoRecuperarSenha() {
+  return <Image src={ilustracaoRecuperarSenha} alt="" priority className="h-auto w-full max-w-md" />;
+}
+
+export function IlustracaoCodigoEnviado() {
+  return <Image src={ilustracaoCodigoEnviado} alt="" priority className="h-auto w-full max-w-md" />;
 }

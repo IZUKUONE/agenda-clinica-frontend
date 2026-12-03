@@ -47,8 +47,8 @@ export default function FiltrosBusca({ inicial = {}, onBuscar, variante = 'busca
           </div>
         </div>
         {campo('local', 'Local de atendimento', o?.locais, home ? EXEMPLOS.local : 'Todas as unidades')}
-        {campo('bairro', 'Bairro/Região', o?.bairros, home ? EXEMPLOS.bairro : 'Todos os bairros')}
         {campo('cidade', 'Cidade', o?.cidades, home ? EXEMPLOS.cidade : 'Todas as cidades')}
+        {campo('bairro', 'Bairro/Região', o?.bairros, home ? EXEMPLOS.bairro : 'Todos os bairros')}
         {campo('convenio', 'Convênio', o?.convenios, 'Todos os convênios', 'Unimed, Amil, Bradesco Saúde e SulAmérica.')}
         {campo('especialidade', 'Especialidade', o?.especialidades, 'Todas as especialidades', 'Cardiologia, Neurologia, Pediatria e outras.')}
       </div>
